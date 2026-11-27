@@ -24,9 +24,12 @@ the log afterwards. All of it is started in `main()`
   buttons (`CustomAppBarWidget`, and `_exit` in `lib/screens/home.dart`) call
   it before `exit(0)`.
 - Classes log through `Logger('<ClassName>')` from `package:logging`.
-- The log holds the socket secret: `SocketServerHandler` logs the handshake
-  buffer of every connection at `FINE`, and its constructor logs the secret
-  without its last three characters.
+- The log holds no part of the socket secret: `SocketServerHandler` logs only
+  its length, and of a handshake buffer its length and whether it starts with
+  `CONNECTED:`. Only a buffer that is not a handshake (a probe) is previewed,
+  in its drop line. A new log line near the secret keeps it that way; the test
+  "no log record holds the secret" in `test/providers/server_provider_test.dart`
+  checks it.
 
 ## User actions
 `logUi(action)` (`lib/utils/ui_log.dart`) writes one INFO line per button, menu

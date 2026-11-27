@@ -82,7 +82,8 @@ class SocketServerHandler {
         _bindAddress = bindAddress,
         _authTimeout = authTimeout,
         _sendFeedOnAuth = sendFeedOnAuth {
-    _log.info('Init - port: $port, secret: "${secret.length > 3 ? '${secret.substring(0, secret.length - 3)}***' : '***'}" (${secret.length} chars)');
+    // Never any part of the secret itself: it is all that protects the server
+    _log.info('Init - port: $port, secret set: ${secret.isNotEmpty} (${secret.length} chars)');
     _startListener();
   }
   Future<void> _startListener() async {
@@ -331,8 +332,9 @@ class SocketServerHandler {
       // Awaiting handshake response — buffer data (may arrive in multiple TCP packets)
       conn.handshakeBuffer += utfString;
       final buffer = conn.handshakeBuffer;
-      _log.fine('Handshake buffer: "${buffer.length > 100 ? '${buffer.substring(0, 100)}...' : buffer}"');
-      _log.fine('startsWith=$socketHeadHello: ${buffer.startsWith(socketHeadHello)}, endsWith=._secret: ${buffer.endsWith('.$_secret')}');
+      // Length and shape only: a handshake ends with the secret. A probe's preview goes with its drop below.
+      _log.fine('Handshake buffer: ${buffer.length} chars, startsWith $socketHeadHello: ${buffer.startsWith(socketHeadHello)}, '
+          'matches: ${buffer.endsWith('.$_secret')}');
       if (buffer.startsWith(socketHeadHello) && buffer.endsWith('.$_secret')) {
         // Everything between the hello and '.<secret>', so version '1.0' isn't cut at its own dot
         conn.version = buffer.substring(socketHeadHello.length, buffer.length - _secret.length - 1);

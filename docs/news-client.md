@@ -57,8 +57,9 @@ renamed to `news_client.log.old`, replacing the previous one.
 `StatsService.zipAndSendFile` from `statssender`, a path dependency outside
 this repo (`pubspec.yaml`).
 
-The log holds the socket secret without its last three characters:
-`SocketProvider._onData` logs the auth response masked only that far.
+The log holds no part of the socket secret: `SocketProvider._onData` logs only
+its length when it sends the auth response, and the test "no log record holds
+the secret" in `test/providers/socket_provider_test.dart` checks it.
 
 ## Tests
 `fvm flutter test` in `news_client_application`; none opens a window.

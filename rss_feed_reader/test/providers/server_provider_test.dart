@@ -22,15 +22,15 @@ Future<int> _freePort() async {
 }
 
 /// sendFeedOnAuth: false, because the first feed would open the real database (D:\Temp\AppDB on the dev machine).
-SocketServerHandler _createServer(int port, {Duration authTimeout = const Duration(seconds: 10)}) {
+SocketServerHandler _createServer(int port, {Duration authTimeout = const Duration(seconds: 10), String secret = 'secret'}) {
   final container = ProviderContainer(overrides: [providerIPChecks.overrideWithValue(null)]);
   addTearDown(container.dispose);
-  return container.read(Provider((ref) => SocketServerHandler(ref, port: port, secret: 'secret', bindAddress: InternetAddress.loopbackIPv4, authTimeout: authTimeout, sendFeedOnAuth: false)));
+  return container.read(Provider((ref) => SocketServerHandler(ref, port: port, secret: secret, bindAddress: InternetAddress.loopbackIPv4, authTimeout: authTimeout, sendFeedOnAuth: false)));
 }
 
-Future<(SocketServerHandler, int)> _startServer({Duration authTimeout = const Duration(seconds: 10)}) async {
+Future<(SocketServerHandler, int)> _startServer({Duration authTimeout = const Duration(seconds: 10), String secret = 'secret'}) async {
   final port = await _freePort();
-  final server = _createServer(port, authTimeout: authTimeout);
+  final server = _createServer(port, authTimeout: authTimeout, secret: secret);
   addTearDown(server.dispose);
   return (server, port);
 }
@@ -114,6 +114,32 @@ RawSocketOption _resetOnClose() => Platform.isWindows
 const _hello = '$socketHeadHello$socketVersion';
 
 void main() {
+  test('no log record holds the secret, from the start to an authenticated client', () async {
+    // Distinct from every word the server logs, so a hit can only be the secret
+    const secret = 'zq7-not-in-any-log';
+    final records = <LogRecord>[];
+    final previousLevel = Logger.root.level;
+    Logger.root.level = Level.ALL;
+    addTearDown(() => Logger.root.level = previousLevel);
+    final subscription = Logger.root.onRecord.listen(records.add);
+    addTearDown(subscription.cancel);
+
+    final (server, port) = await _startServer(secret: secret);
+    final client = await _connect(port);
+    expect(await client.greeting, _hello);
+    // In two writes, so the buffer is logged both as an incomplete and as a complete handshake
+    client.socket.write('$_hello.zq7');
+    await client.socket.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    client.socket.write('-not-in-any-log');
+    await _until(() => server.isConnected.value == true);
+
+    expect(records.where((r) => r.message.startsWith('Handshake buffer')), isNotEmpty, reason: 'the handshake is logged');
+    for (final record in records) {
+      expect('${record.message} ${record.error ?? ''}', isNot(contains('zq7')), reason: 'no part of the secret');
+    }
+  });
+
   test('a client resetting its connection does not wedge the server', () async {
     final (server, port) = await _startServer();
 

@@ -3,6 +3,10 @@
 Every fix or feature adds a line under `## Unreleased`, ending with its issue
 number. `tool/release.dart` moves them under the released version.
 
+## Unreleased
+
+- Stop writing the socket secret to the log (#24)
+
 ## 4.1.0 (2026-11-19)
 
 - Frame client commands as `<length>:<json>` on the server too (#13)

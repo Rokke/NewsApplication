@@ -139,7 +139,8 @@ class SocketProvider {
         _serverVersion = utfString.split(socketHeadHello).last;
         _log.info('Server greeting received - version: $_serverVersion, sending auth response');
         final authResponse = '$socketHeadHello$socketVersion.$_secret';
-        _log.info('Sending auth: "${authResponse.replaceRange(authResponse.length - 3, authResponse.length, '***')}" (${authResponse.length} chars)');
+        // Never any part of the secret itself: this log leaves the phone through "Send Log"
+        _log.info('Sending auth - version: $socketVersion, secret: ${_secret.length} chars');
         _send(authResponse, 'auth response');
         status.value = SocketStatus.connected;
         _log.info('Handshake complete - connected to $connectedAddress');

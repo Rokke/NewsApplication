@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logging/logging.dart';
 import 'package:news_client_application/providers/socket_provider.dart';
 
 /// What the fake server does once a client has authenticated.
@@ -11,12 +12,12 @@ enum _OnAuth { sendInUse, close, stayConnected, sendPartialAndClose, sendFeed, s
 /// A loopback stand-in for the desktop app: greets, waits for the auth, then does what [script] says; connection n
 /// follows step n, and the last step repeats.
 class _FakeServer {
-  _FakeServer._(this._server, this.script) {
+  _FakeServer._(this._server, this.script, this.secret) {
     _server.listen(_accept);
   }
-  static Future<_FakeServer> start(List<_OnAuth> script) async {
+  static Future<_FakeServer> start(List<_OnAuth> script, {String secret = 'secret'}) async {
     // Loopback only, so Windows Firewall doesn't prompt; port 0 picks a free one
-    final server = _FakeServer._(await ServerSocket.bind(InternetAddress.loopbackIPv4, 0), script);
+    final server = _FakeServer._(await ServerSocket.bind(InternetAddress.loopbackIPv4, 0), script, secret);
     addTearDown(server._close);
     return server;
   }
@@ -24,6 +25,7 @@ class _FakeServer {
   final ServerSocket _server;
   final _sockets = <Socket>[];
   final List<_OnAuth> script;
+  final String secret;
   int connections = 0;
   // Everything a client sent after its auth, over all connections
   String commands = '';
@@ -50,7 +52,7 @@ class _FakeServer {
         return;
       }
       received += utf8.decode(data);
-      if (!received.endsWith('.secret')) return;
+      if (!received.endsWith('.$secret')) return;
       authenticated = true;
       switch (onAuth) {
         case _OnAuth.sendInUse:
@@ -89,8 +91,8 @@ class _FakeServer {
   }
 }
 
-SocketProvider _createClient(int port) {
-  final client = SocketProvider(serverAddresses: ['127.0.0.1'], secret: 'secret', port: port);
+SocketProvider _createClient(int port, {String secret = 'secret'}) {
+  final client = SocketProvider(serverAddresses: ['127.0.0.1'], secret: secret, port: port);
   addTearDown(client.dispose);
   return client;
 }
@@ -105,6 +107,27 @@ Future<void> _until(bool Function() condition, {Duration timeout = const Duratio
 }
 
 void main() {
+  test('no log record holds the secret while the client authenticates', () async {
+    // Distinct from every word the client logs, so a hit can only be the secret
+    const secret = 'zq7-not-in-any-log';
+    final records = <LogRecord>[];
+    final previousLevel = Logger.root.level;
+    Logger.root.level = Level.ALL;
+    addTearDown(() => Logger.root.level = previousLevel);
+    final subscription = Logger.root.onRecord.listen(records.add);
+    addTearDown(subscription.cancel);
+
+    final server = await _FakeServer.start([_OnAuth.sendFeed], secret: secret);
+    _createClient(server.port, secret: secret);
+    // The feed only arrives once the fake server accepted the secret
+    await _until(() => records.any((r) => r.message.contains('1 frame(s)')));
+
+    expect(records.where((r) => r.message.startsWith('Sending auth')), isNotEmpty, reason: 'the auth is logged');
+    for (final record in records) {
+      expect('${record.message} ${record.error ?? ''}', isNot(contains('zq7')), reason: 'no part of the secret');
+    }
+  });
+
   test('stops reconnecting after codeAlreadyConnected', () async {
     final server = await _FakeServer.start([_OnAuth.sendInUse]);
     final client = _createClient(server.port);
