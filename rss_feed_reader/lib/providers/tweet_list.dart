@@ -214,7 +214,8 @@ class TweetListHeader {
     } else {
       tweets.insert(index, newTweet);
     }
-    _listTweetKey.currentState!.insertItem(index < 0 ? tweets.length - 1 : index, duration: const Duration(milliseconds: 500));
+    // Not mounted while the window is too low for the details pane (HomeScreen.build); the list is still updated
+    _listTweetKey.currentState?.insertItem(index < 0 ? tweets.length - 1 : index, duration: const Duration(milliseconds: 500));
   }
 
   Future<void> removeTweet(int twitterId) async {
@@ -223,8 +224,8 @@ class TweetListHeader {
     if (index >= 0) {
       _log.info('removeTweet($twitterId)-removed');
       final cachedItem = tweets[index];
-      _listTweetKey.currentState!
-          .removeItem(index, (context, animation) => SizeTransition(sizeFactor: animation, child: TwitterWidget.tweetContainer(context, cachedItem)), duration: const Duration(milliseconds: 500));
+      _listTweetKey.currentState
+          ?.removeItem(index, (context, animation) => SizeTransition(sizeFactor: animation, child: TwitterWidget.tweetContainer(context, cachedItem)), duration: const Duration(milliseconds: 500));
       tweets.removeAt(index);
     } else {
       _log.warning('removeTweet($twitterId)-Invalid id');

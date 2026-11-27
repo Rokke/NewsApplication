@@ -273,20 +273,25 @@ class SocketServerHandler {
     // socket.flush();
   }
 
+  /// Replies with the tweet at [currentTweetIndex], after moving it back ([tweetIndex] -1) or forward (1), wrapping
+  /// around. An index left out of range, e.g. after the last tweet was removed, wraps to the first tweet.
   void _selectAndSendTweet(_Connection conn, {int tweetIndex = 0}) {
     assert(tweetIndex >= -1 && tweetIndex <= 1, 'Invalid tweetIndex: $tweetIndex');
     _log.info('_selectAndSendTweet($tweetIndex)');
-    final tweetProvider = ref.read(providerTweetHeader);
-    if (tweetProvider.tweets.isEmpty) {
+    final tweets = ref.read(providerTweetHeader).tweets;
+    if (tweets.isEmpty) {
       _log.info('_selectAndSendTweet - no unread tweets');
+      currentTweetIndex = 0;
       _clientSendData(conn, _createJSON(code: -2, data: 'No tweets'));
+      return;
     }
+    if (currentTweetIndex < 0 || currentTweetIndex >= tweets.length) currentTweetIndex = 0;
     if (tweetIndex == -1) {
-      if (--currentTweetIndex < 0) currentTweetIndex = tweetProvider.tweets.length - 1;
+      if (--currentTweetIndex < 0) currentTweetIndex = tweets.length - 1;
     } else if (tweetIndex == 1) {
-      if (++currentTweetIndex >= tweetProvider.tweets.length) currentTweetIndex = 0;
+      if (++currentTweetIndex >= tweets.length) currentTweetIndex = 0;
     }
-    _clientSendData(conn, _createJSON(code: 2, data: tweetProvider.tweets[currentTweetIndex].toJson()));
+    _clientSendData(conn, _createJSON(code: 2, data: tweets[currentTweetIndex].toJson()));
   }
 
   Future<void> _selectAndSendFeed(_Connection conn, {int changeIndex = 0}) async {
@@ -406,6 +411,9 @@ class SocketServerHandler {
         final tweetProvider = ref.read(providerTweetHeader);
         final id = json['id'] as int;
         if (id >= 0) {
+          // A tweet before the current one shifts it down a place; the current one itself leaves the next in its place
+          final removedIndex = tweetProvider.tweets.indexWhere((tweet) => tweet.id == id);
+          if (removedIndex >= 0 && removedIndex < currentTweetIndex) currentTweetIndex--;
           tweetProvider.removeTweet(id);
           _selectAndSendTweet(conn);
         }

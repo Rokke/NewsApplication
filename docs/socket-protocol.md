@@ -37,9 +37,13 @@ A JSON object with a `command` field, handled by `_handleCommand` in
 - `article_read` with `id` — marks the article read
   (`changeArticleStatusById`), then replies like `feed`
 - `tweet`, `previous_tweet`, `next_tweet` — reply with the tweet at
-  `currentTweetIndex`, after moving it (it wraps around)
+  `currentTweetIndex`, after moving it (it wraps around; an index out of
+  range wraps to the first tweet). With no unread tweets the only reply is
+  code `-2`, and `currentTweetIndex` goes back to 0.
 - `tweet_read` with `id` — `TweetListHeader.removeTweet`, then replies like
-  `tweet`
+  `tweet`: the tweet that took the removed one's place, or the first one when
+  the last was removed. Removing a tweet before the current one moves
+  `currentTweetIndex` down with it.
 - `start_monitor` — starts monitoring on the desktop; no reply
 
 Anything else is logged as an invalid command. A frame that is not a JSON

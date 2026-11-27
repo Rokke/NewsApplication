@@ -7,8 +7,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:news_common/frame_decoder.dart';
+import 'package:news_common/tweet_encode.dart';
+import 'package:rss_feed_reader/models/feed_encode.dart';
+import 'package:rss_feed_reader/models/tweet_encoding.dart';
+import 'package:rss_feed_reader/providers/feed_list.dart';
 import 'package:rss_feed_reader/providers/ipchecks.dart';
 import 'package:rss_feed_reader/providers/server_provider.dart';
+import 'package:rss_feed_reader/providers/tweet_list.dart';
 
 // Short, for the tests about the timeout; the others keep the real 10 s, so a slow machine can't make them flaky
 const _shortAuthTimeout = Duration(milliseconds: 300);
@@ -22,15 +27,15 @@ Future<int> _freePort() async {
 }
 
 /// sendFeedOnAuth: false, because the first feed would open the real database (D:\Temp\AppDB on the dev machine).
-SocketServerHandler _createServer(int port, {Duration authTimeout = const Duration(seconds: 10), String secret = 'secret'}) {
-  final container = ProviderContainer(overrides: [providerIPChecks.overrideWithValue(null)]);
+SocketServerHandler _createServer(int port, {Duration authTimeout = const Duration(seconds: 10), String secret = 'secret', List<Override> overrides = const []}) {
+  final container = ProviderContainer(overrides: [providerIPChecks.overrideWithValue(null), ...overrides]);
   addTearDown(container.dispose);
   return container.read(Provider((ref) => SocketServerHandler(ref, port: port, secret: secret, bindAddress: InternetAddress.loopbackIPv4, authTimeout: authTimeout, sendFeedOnAuth: false)));
 }
 
-Future<(SocketServerHandler, int)> _startServer({Duration authTimeout = const Duration(seconds: 10), String secret = 'secret'}) async {
+Future<(SocketServerHandler, int)> _startServer({Duration authTimeout = const Duration(seconds: 10), String secret = 'secret', List<Override> overrides = const []}) async {
   final port = await _freePort();
-  final server = _createServer(port, authTimeout: authTimeout, secret: secret);
+  final server = _createServer(port, authTimeout: authTimeout, secret: secret, overrides: overrides);
   addTearDown(server.dispose);
   return (server, port);
 }
@@ -112,6 +117,48 @@ RawSocketOption _resetOnClose() => Platform.isWindows
     : RawSocketOption(RawSocketOption.levelSocket, Platform.isLinux ? 13 : 0x0080, Uint8List.fromList([1, 0, 0, 0, 0, 0, 0, 0])); // int l_onoff, l_linger
 
 const _hello = '$socketHeadHello$socketVersion';
+
+/// The real TweetListHeader and FeedListHeader open the database in their constructors; these hold only lists the test sets.
+class _FakeTweetList implements TweetListHeader {
+  _FakeTweetList(int count) {
+    final user = TweetUserEncode(tweetUserId: 1, username: 'user', name: 'User');
+    tweets.addAll(List.generate(count, (i) => TweetEncode(id: 100 + i, parentUser: user, text: 'tweet $i', createdAt: DateTime(2026, 11, 1 + i))));
+  }
+  @override
+  final List<TweetEncode> tweets = [];
+  @override
+  Future<void> removeTweet(int twitterId) async => tweets.removeWhere((tweet) => tweet.id == twitterId);
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _FakeFeedList implements FeedListHeader {
+  @override
+  List<ArticleEncode> articles = [];
+  @override
+  final selectedArticleIndexNotifier = SelectionNotifier();
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// An authenticated phone on a server whose tweet list holds [tweetCount] tweets.
+Future<(_Peer, _FakeTweetList)> _phoneWithTweets(int tweetCount) async {
+  final tweets = _FakeTweetList(tweetCount);
+  final (server, port) = await _startServer(overrides: [providerTweetHeader.overrideWithValue(tweets), providerFeedHeader.overrideWithValue(_FakeFeedList())]);
+  final phone = await _connect(port);
+  expect(await phone.greeting, _hello);
+  phone.authenticate();
+  await _until(() => server.isConnected.value == true);
+  return (phone, tweets);
+}
+
+/// The frames received after the greeting.
+List<Map<String, dynamic>> _frames(_Peer peer) {
+  final frames = FrameDecoder().add(peer._received);
+  return frames.map((frame) => jsonDecode(frame) as Map<String, dynamic>).toList();
+}
+
+void _sendCommand(_Peer peer, Map<String, dynamic> command) => peer.socket.add(utf8.encode(encodeFrame(command)));
 
 void main() {
   test('no log record holds the secret, from the start to an authenticated client', () async {
@@ -377,6 +424,48 @@ void main() {
     await old.closed;
     expect(changes, isEmpty);
     expect(log, anyElement('Dropped 127.0.0.1:${old.socket.port}: protocol version 1.0, expected 2.x'));
+  });
+
+  for (final command in ['tweet', 'previous_tweet', 'next_tweet']) {
+    test('$command with no unread tweets replies once with code -2', () async {
+      final log = _captureLog();
+      final (phone, _) = await _phoneWithTweets(0);
+      _sendCommand(phone, {'command': command});
+      await _until(() => _frames(phone).isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 200)); // nothing more follows
+      expect(_frames(phone), hasLength(1));
+      expect(_frames(phone).single, containsPair('code', -2));
+      expect(_frames(phone).single, containsPair('tweetIndex', 0));
+      expect(log, isNot(anyElement(contains('Uncaught'))));
+      expect(phone.isClosed, isFalse);
+    });
+  }
+
+  test('tweet_read on the last of three tweets replies with a tweet still in the list', () async {
+    final (phone, tweets) = await _phoneWithTweets(3);
+    _sendCommand(phone, {'command': 'previous_tweet'}); // wraps around to the last one
+    await _until(() => _frames(phone).length == 1);
+    expect((_frames(phone).last['data'] as Map)['id'], 102);
+
+    _sendCommand(phone, {'command': 'tweet_read', 'id': 102});
+    await _until(() => _frames(phone).length == 2);
+    final reply = _frames(phone).last;
+    expect(reply['code'], 2);
+    expect(tweets.tweets.map((tweet) => tweet.id), contains((reply['data'] as Map)['id']));
+    expect(reply['tweetCount'], 2);
+    expect(reply['tweetIndex'], inInclusiveRange(0, 1));
+  });
+
+  test('tweet_read on a tweet before the current one keeps the current one', () async {
+    final (phone, _) = await _phoneWithTweets(3);
+    _sendCommand(phone, {'command': 'next_tweet'});
+    await _until(() => _frames(phone).length == 1);
+    expect((_frames(phone).last['data'] as Map)['id'], 101);
+
+    _sendCommand(phone, {'command': 'tweet_read', 'id': 100});
+    await _until(() => _frames(phone).length == 2);
+    expect((_frames(phone).last['data'] as Map)['id'], 101);
+    expect(_frames(phone).last['tweetIndex'], 0);
   });
 
   test('disposing the server while it is still binding leaves the port free', () async {

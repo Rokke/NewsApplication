@@ -89,6 +89,12 @@ by `TweetFullDecode` (`lib/models/tweet_encoding.dart`), new tweets stored with
 `AppDb.insertTweet`. The token is `twitterBearerToken` in `lib/secret.dart`;
 with an empty token nothing is fetched.
 
+The tweets' `AnimatedList` (`tweetKey`, in `TwitterWidget`) is only mounted
+when `HomeScreen.build` shows `DetailStackWidget` (window over 700 px
+high), so `removeTweet` and `_insertNewTweetToList` go through
+`currentState?.` and update `tweets` either way, as `FeedListHeader` does for
+articles.
+
 ## Database
 Drift ORM. Tables are in `lib/database/tables.drift`, the database class
 `AppDb` (provider `rssDatabase`) in `lib/database/database.dart`.
