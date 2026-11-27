@@ -8,7 +8,7 @@ class MonitorButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final running = ref.watch(monitoringRunning.notifier).state;
+    final running = ref.watch(monitoringRunning);
     return IconButton(
       icon: Icon(running ? Icons.pause : Icons.play_arrow),
       onPressed: () {

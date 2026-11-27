@@ -19,7 +19,18 @@ import 'package:window_manager/window_manager.dart';
 final applicationVersionProvider = FutureProvider<PackageInfo>((ref) {
   final rss = ref.watch(rssProvider);
   final pi = PackageInfo.fromPlatform();
-  if (kReleaseMode && !rss.started) rss.startMonitoring(postponeStart: const Duration(seconds: 20));
+  if (!rss.started) {
+    if (kReleaseMode) {
+      rss.startMonitoring(postponeStart: const Duration(seconds: 20));
+    } else {
+      // A new RSSHead (Settings saved) has no timer, so the old head's state must not stay on; after the build, as a provider must not change another while it builds
+      var disposed = false;
+      ref.onDispose(() => disposed = true);
+      Future.microtask(() {
+        if (!disposed && !rss.started) ref.read(monitoringRunning.notifier).state = false;
+      });
+    }
+  }
   return pi;
 });
 

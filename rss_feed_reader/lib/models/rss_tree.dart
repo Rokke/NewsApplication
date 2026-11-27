@@ -20,11 +20,30 @@ class RSSHead {
   final Ref ref;
   bool busy = false, tweetsFailing = false;
   RSSHead(this.ref); // : super(RSSTree());
+  /// Counts starts and stops, so a start that waited for [postponeStart] sees
+  /// that it was stopped or overtaken in the meantime.
+  int _generation = 0;
+  bool _pending = false, _disposed = false;
+
+  /// Starts the timer, a no-op while it runs or a postponed start is waiting.
   Future<void> startMonitoring({Duration? postponeStart}) async {
+    if (started || _disposed) {
+      _log.info('startMonitoring($postponeStart)-already started or disposed');
+      return;
+    }
     _log.info('startMonitoring($postponeStart)');
     ref.read(monitoringRunning.notifier).state = true;
     final feedProvider = ref.read(providerFeedHeader);
-    if (postponeStart != null) await Future.delayed(postponeStart);
+    final generation = ++_generation;
+    if (postponeStart != null) {
+      _pending = true;
+      await Future.delayed(postponeStart);
+      if (generation != _generation || _disposed) {
+        _log.info('startMonitoring()-stopped or disposed while waiting');
+        return;
+      }
+      _pending = false;
+    }
     _timer = Timer.periodic(const Duration(seconds: 10), (_) async {
       if (!busy) {
         busy = true;
@@ -43,16 +62,26 @@ class RSSHead {
     });
   }
 
-  bool get started => _timer != null;
+  /// The timer runs, or a postponed start is waiting for it.
+  bool get started => _timer != null || _pending;
 
   // Future<bool> findTweetToUpdate() async {
   // }
 
   void stopMonitoring({bool ignoreProvider = false}) {
     _log.info('stopMonitoring($ignoreProvider)');
+    _generation++;
+    _pending = false;
     _timer?.cancel();
     _timer = null;
     if (!ignoreProvider) ref.read(monitoringRunning.notifier).state = false;
+  }
+
+  /// Stops for good: the provider rebuilt (Settings saved), so its ref is no
+  /// longer usable and a postponed start must not create the timer.
+  void dispose() {
+    _disposed = true;
+    stopMonitoring(ignoreProvider: true);
   }
 }
 
@@ -62,7 +91,7 @@ final rssProvider = Provider<RSSHead>((ref) {
   final rssHead = RSSHead(ref);
   ref.onDispose(() {
     Logger('rssProvider').info('onDispose');
-    rssHead.stopMonitoring(ignoreProvider: true);
+    rssHead.dispose();
   });
   return rssHead;
 });

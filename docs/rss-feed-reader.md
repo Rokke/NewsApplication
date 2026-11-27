@@ -30,7 +30,11 @@ the new server.
 ## RSS monitoring
 `RSSHead` (`lib/models/rss_tree.dart`) only runs the timer: `startMonitoring`
 sets `monitoringRunning` and starts a 10-second periodic timer,
-`stopMonitoring` cancels it. A tick, unless the previous one is still `busy`,
+`stopMonitoring` cancels it. `started` is true while the timer runs or a
+postponed start waits; `startMonitoring` is then a no-op, so a second start
+never leaves two timers. A `stopMonitoring` during the wait, or `dispose`
+(from `rssProvider`'s `onDispose`, when Settings were saved), keeps the
+waiting start from creating its timer. A tick, unless the previous one is still `busy`,
 does one thing:
 
 1. `FeedListHeader.findFeedToUpdate` takes the feed whose next check comes
@@ -47,10 +51,12 @@ Monitoring is started
 - in release builds only, 20 s after launch: `applicationVersionProvider`
   (`lib/screens/home.dart`) calls `startMonitoring(postponeStart:)` under
   `kReleaseMode`. It watches `rssProvider`, so it starts the new `RSSHead`
-  after Settings were saved too; a debug build then stays stopped while
-  `monitoringRunning` keeps its old value.
+  after Settings were saved too. In a debug build it instead sets
+  `monitoringRunning` to false after its build (a provider must not change
+  another while it builds), so the button shows the new head as stopped.
 - by `MonitorButton` (`lib/screens/widgets/monitor_button.dart`), which also
-  stops it
+  stops it. It watches `monitoringRunning` itself (watching `.notifier` would
+  not rebuild it when the state changes)
 - by the phone's `start_monitor` command
 
 ## Fetching a feed
