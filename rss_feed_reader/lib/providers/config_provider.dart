@@ -91,7 +91,8 @@ class ApplicationConfiguration extends ChangeNotifier {
               final prefs = await SharedPreferences.getInstance();
               prefs.setString('windowSize', '${_windowSize.width},${_windowSize.height}');
               prefs.setString('windowPosition', '${_windowPosition.dx},${_windowPosition.dy}');
-              _log.info('checkWindowSize()-Saving window size: $_windowSize, position: $_windowPosition');
+              // Size and Offset print as "Instance of ..." in release builds.
+              _log.info('checkWindowSize()-Saving window size: ${_windowSize.width}x${_windowSize.height}, position: ${_windowPosition.dx},${_windowPosition.dy}');
             }
           });
         }

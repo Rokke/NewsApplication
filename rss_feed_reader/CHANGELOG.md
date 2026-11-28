@@ -8,6 +8,7 @@ number. `tool/release.dart` moves them under the released version.
 - Stop writing the socket secret to the log (#24)
 - Reply to the phone after it marks the last tweet read, and with code -2 only when there are no tweets (#25)
 - Show the monitoring state on the monitor button, and never run two monitor timers (#26)
+- Log the saved window size and position as numbers, not "Instance of 'Size'" (#29)
 
 ## 4.1.0 (2026-11-19)
 
