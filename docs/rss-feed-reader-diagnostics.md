@@ -62,3 +62,22 @@ window is minimized or maximized. It does so at once and a second time after
 `kRefreshDelayMs`. `PowerEvents` logs every event and, for the wake events
 (`_wakeEvents`), forces a frame and arms the frame watch. `PowerEvents.start`
 runs on Windows only.
+
+## Reading a freeze in the log
+- `last frame` comes from `addTimingsCallback`: the engine rasterized a frame.
+  It does not prove the frame reached the screen. In the freeze after a
+  display wake, taps log `last frame 3 ms ago` while the window still shows
+  the old picture, so `FrameWatch` cannot see that kind of freeze.
+- The sign is the user's behaviour: a run of `ui:` lines repeating the same
+  few items (taps that seemed to do nothing), then a
+  `checkWindowSize()-Saving window size` line, the user's resize, which
+  brings the screen back. The window's focus and the forced frame it triggers
+  do not.
+- The wake on this machine always runs the same way: `display on`, then
+  `display change 2560x1440 ... window-on-no-monitor` (the monitor the window
+  is on drops out for about 2 s), then `display change 5120x1440` twice.
+  `no frame for ~2000 ms after display change` follows nearly every wake,
+  frozen or not, so that warning alone does not mean a freeze.
+- The `Refresh` nudge (`ForceRedraw` and the 1 px resize) runs on every one of
+  these events and has not prevented the freeze; recreating the engine's
+  view is the idea in issue #16.
