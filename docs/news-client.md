@@ -5,8 +5,7 @@ Code: `news_client_application/lib/`, `news_client_application/test/`
 Phone app: shows one unread article or tweet at a time from the desktop app
 and marks it read there. It stores no items itself; everything comes over the
 socket (see [socket-protocol.md](socket-protocol.md)). Built with
-`fvm flutter build apk --release` in `news_client_application`; `make.ps1`
-never builds this app.
+`fvm flutter build apk --release` in `news_client_application`.
 
 ## Start-up
 `main()` (`lib/main.dart`) initializes `LogService` and

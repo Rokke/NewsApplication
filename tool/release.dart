@@ -6,7 +6,7 @@
 //
 // Run from the repository root. Fails without committing anything if the
 // working tree is not clean, the Unreleased section is empty or the build
-// fails. Installing the build and the msix/web publish stay manual.
+// fails. Installing the build stays manual.
 //
 // --no-git is the orchestrator's release by code (Rokke/orchestrator#114):
 // it renames Unreleased itself and commits and pushes after the script, so

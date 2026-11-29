@@ -31,15 +31,13 @@ fvm flutter analyze      # Run linter
 fvm dart run build_runner build --delete-conflicting-outputs
 ```
 
-### Build script (PowerShell, from project root; always works on rss_feed_reader)
-```powershell
-./make.ps1 generate build del   # Run build_runner (with --delete-conflicting-outputs)
-./make.ps1 build apk     # Build Android APK
-./make.ps1 build web     # Build web
-./make.ps1 build win     # Build Windows EXE
-./make.ps1 build msi     # Build Windows MSI installer
-./make.ps1 build all     # Build all targets
+### Builds (from the app's directory)
+```bash
+fvm dart run flutter_launcher_icons     # rss_feed_reader: regenerate app icons
+fvm flutter build windows --release     # rss_feed_reader
+fvm flutter build apk --release         # news_client_application
 ```
+Releases build through `tool/release.dart` (below).
 
 ### Version bump on every build
 Every new build of an app gets a new version number — never ship two builds
@@ -52,8 +50,7 @@ with the same one. Before building, bump `version:` in that app's
   patch to 0; bumping major resets minor and patch.
 - Always increment the `+build` number too (Android `versionCode` comes from
   it and must keep increasing); it never resets.
-- Bump only the app(s) actually being rebuilt. The msix package takes its
-  version from `pubspec.yaml`, so no separate bump is needed there.
+- Bump only the app(s) actually being rebuilt.
 - The bump goes in the release commit that `tool/release.dart` makes (below),
   not in the fix/feature commits.
 
@@ -72,8 +69,7 @@ with the same one. Before building, bump `version:` in that app's
   --release` / `flutter build windows --release`), commits
   "Release <app> x.y.z (#n, …)" and pushes the current branch. If the tree is
   dirty or the build fails it stops with nothing committed, printing
-  `Release stopped: <why>`. Installing the build and the msix/web publish to
-  mobcon stay manual.
+  `Release stopped: <why>`. Installing the build stays manual.
 - The orchestrator asks for each app's release on its own
   (`projects/newsapplication.yml` in Rokke/orchestrator, `release.apps`,
   orchestrator#114): an issue counts for an app when its commits touch the

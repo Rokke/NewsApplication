@@ -1,6 +1,6 @@
 # rss_feed_reader (desktop app)
 
-Code: `rss_feed_reader/lib/`, `rss_feed_reader/test/`, `rss_feed_reader/windows/runner/`, `make.ps1`
+Code: `rss_feed_reader/lib/`, `rss_feed_reader/test/`, `rss_feed_reader/windows/runner/`
 
 Windows-focused desktop app: fetches RSS feeds and tweets, stores them in a
 Drift (SQLite) database, and serves unread items to the mobile client over a
@@ -149,27 +149,17 @@ default prefixes. `isBlocked` is a `startsWith` on the remote address.
 - `test/data/` holds the fixtures of `test/models/feed_encode_test.dart`.
 
 ## Gotchas
-- `make.ps1` changes into `rss_feed_reader` before doing anything, so
-  `./make.ps1 build apk` builds this app's APK, not the mobile client's.
-  `build` also runs `flutter pub upgrade` first.
-- `./make.ps1 generate` runs `build_runner build` without
-  `--delete-conflicting-outputs`; pass `./make.ps1 generate build del` for it
-  (`generate watch [del]` runs the watcher).
-- `make.ps1` is for a person at the machine. `build` runs `flutter` through
-  `Start-Process` (a console window each time), `build all` ends with
-  `Invoke-Item` on `pubspec.yaml`, and `build msi` and `build all` copy what
-  they built to mobcon with `scp`. `build msi` runs `dart run msix:create`,
-  but `msix` is not in `pubspec.yaml`. It calls `flutter` and `dart` directly,
-  not through fvm. Agents build with `fvm flutter build windows --release` in
-  `rss_feed_reader`.
+- Builds run from `rss_feed_reader` through fvm: `fvm dart run build_runner
+  build --delete-conflicting-outputs` after a Drift schema change,
+  `fvm dart run flutter_launcher_icons` for the icons, `fvm flutter build
+  windows --release` for the EXE.
 - The root `.gitignore` lists `windows/`, while the files under
   `rss_feed_reader/windows/` are tracked: a new file there needs `git add -f`.
 - `lib/secret.dart` and `lib/database/database.g.dart` are gitignored and
   needed to compile.
 - `MyHttpOverrides` (`lib/providers/network.dart`, set in `main()`) accepts
   any TLS certificate and logs a warning.
-- Nothing uses `lib/providers/shared_prefs.dart` (commented out in full) or
-  `rss_feed_reader/update_db.cmd` (build_runner through bare `flutter`).
+- Nothing uses `lib/providers/shared_prefs.dart` (commented out in full).
 - The live instance on the author's PC is started at logon by a Startup-folder
   shortcut to `rss_feed_reader\build\windows\x64\runner\Release\rss_feed_reader.exe`,
   with that folder as working directory: a release build writes into the
