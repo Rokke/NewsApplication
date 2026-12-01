@@ -137,6 +137,14 @@ The block list (`IPChecks`, `lib/providers/ipchecks.dart`) is
 A missing file is created from the older `rss_ipconnections.json` or with two
 default prefixes. `isBlocked` is a `startsWith` on the remote address.
 
+## Version and build time
+`CustomAppBarWidget` (`lib/screens/widgets/appbar_widget.dart`) shows
+`version.buildNumber` from `PackageInfo` in the title. Its tooltip is
+`buildTimeTooltip` (`lib/utils/build_time.dart`): the modified time of
+`data/app.so` next to the exe (the compiled Dart code, rewritten by every
+release build), else of the exe itself. The exe alone is not relinked when only
+Dart code changed, so its date can be older than the build.
+
 ## Tests
 `fvm flutter test` in `rss_feed_reader`; none opens a window.
 

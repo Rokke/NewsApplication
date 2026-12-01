@@ -9,6 +9,7 @@ import 'package:rss_feed_reader/providers/server_provider.dart';
 import 'package:rss_feed_reader/screens/settings_screen.dart';
 import 'package:rss_feed_reader/screens/widgets/details_widget.dart';
 import 'package:rss_feed_reader/screens/widgets/monitor_button.dart';
+import 'package:rss_feed_reader/utils/build_time.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
 import 'package:rss_feed_reader/utils/misc_functions.dart';
 import 'package:window_manager/window_manager.dart';
@@ -36,7 +37,10 @@ class CustomAppBarWidget extends ConsumerWidget {
     return AppBar(
       // automaticallyImplyLeading: Platform.isWindows ? false : true,
       toolbarHeight: Platform.isWindows ? 30 : 56,
-      title: Text('RSS Oversikt - ${appVersion.version}${(appVersion.buildNumber.isNotEmpty) ? ".${appVersion.buildNumber}" : ""}'),
+      title: Tooltip(
+        message: buildTimeTooltip(),
+        child: Text('RSS Oversikt - ${appVersion.version}${(appVersion.buildNumber.isNotEmpty) ? ".${appVersion.buildNumber}" : ""}'),
+      ),
       actions: [
         GestureDetector(
             behavior: HitTestBehavior.translucent,
