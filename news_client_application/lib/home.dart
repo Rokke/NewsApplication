@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -107,7 +107,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                                     Expanded(
                                       child:
                                           showFeeds
-                                              ? Html(data: item.text, shrinkWrap: true)
+                                              ? SingleChildScrollView(
+                                                child: HtmlWidget(
+                                                  item.text,
+                                                  onTapUrl: (u) {
+                                                    launchURL(u);
+                                                    return true;
+                                                  },
+                                                  textStyle: Theme.of(context).textTheme.bodyLarge,
+                                                ),
+                                              )
                                               : Linkify(text: item.text, onOpen: (link) => launchURL(link.text), style: Theme.of(context).textTheme.titleLarge),
                                     )
                                   else

@@ -13,10 +13,6 @@ dependencies:
   cached_network_image:
   flutter:
     sdk: flutter
-  flutter_html:
-  # flutter_html 3.0.0 (its latest) calls matches() from html/src/query_selector.dart,
-  # which html 0.15.7 removed. Lift this when flutter_html is fixed or replaced.
-  html: ">=0.15.6 <0.15.7"
   flutter_linkify:
   flutter_riverpod:
   news_common:
@@ -28,6 +24,7 @@ dependencies:
   url_launcher:
   logging: ^1.3.0
   path_provider: ^2.1.6
+  flutter_widget_from_html_core: ^0.18.0
 
 dev_dependencies:
   flutter_lints:

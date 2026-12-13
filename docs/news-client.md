@@ -87,9 +87,9 @@ the secret" in `test/providers/socket_provider_test.dart` checks it.
   (`PluginHandler`), not from this folder.
 
 ## Packages
-- `html` is held below 0.15.7 in `pubspec.yaml`: `flutter_html` 3.0.0, its
-  latest, calls `matches()` from `html/src/query_selector.dart`, which 0.15.7
-  removed, and the app stops compiling.
+- Article descriptions are drawn by `flutter_widget_from_html_core`
+  (`HtmlWidget` inside a `SingleChildScrollView` in `lib/home.dart`); links in
+  them open through `launchURL`. Tweets use `flutter_linkify` instead.
 - `statssender` (path dependency, outside this repo) brings `android_id`
   and `device_info_plus`; they resolve to whatever its unpinned constraints
   allow.
@@ -102,3 +102,5 @@ the secret" in `test/providers/socket_provider_test.dart` checks it.
   says what each connection does after the handshake.
 - `test/widget_test.dart` — `HomePage` with an empty configuration, so nothing
   connects; it overrides `providerConfig` and `appVersionProvider`.
+- `test/home_html_test.dart` — `HtmlWidget` as `HomePage` uses it for
+  article descriptions, without the socket.
