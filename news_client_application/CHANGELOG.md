@@ -10,3 +10,4 @@ number. `tool/release.dart` moves them under the released version.
 - Keep the home screen on the new socket after saving Settings (#9)
 - Queue socket writes so flushes never overlap (#12)
 - Frame commands as `<length>:<json>` on both sides (#13)
+- Build with Gradle 9.9, AGP 9.5, Kotlin 2.4 and the latest packages (#31)

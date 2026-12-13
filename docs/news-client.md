@@ -1,6 +1,7 @@
 # news_client_application (mobile client)
 
-Code: `news_client_application/lib/`, `news_client_application/test/`
+Code: `news_client_application/lib/`, `news_client_application/test/`,
+`news_client_application/android/`, `news_client_application/pubspec.yaml`
 
 Phone app: shows one unread article or tweet at a time from the desktop app
 and marks it read there. It stores no items itself; everything comes over the
@@ -59,6 +60,39 @@ this repo (`pubspec.yaml`).
 The log holds no part of the socket secret: `SocketProvider._onData` logs only
 its length when it sends the auth response, and the test "no log record holds
 the secret" in `test/providers/socket_provider_test.dart` checks it.
+
+## Android build
+`news_client_application/android/`, Kotlin DSL, on AGP 9 (versions in
+`settings.gradle.kts`, Gradle in `gradle/wrapper/gradle-wrapper.properties`).
+
+- AGP 9 has Kotlin built in: `app/build.gradle.kts` applies no
+  `kotlin-android` plugin (that is an error now). The
+  `org.jetbrains.kotlin.android` entry in `settings.gradle.kts` is
+  `apply false` and only pins the Kotlin version the built-in Kotlin uses.
+- `gradle.properties` sets `android.builtInKotlin=true` and
+  `android.newDsl=true`, AGP 9's defaults. Keep them: Flutter's migrator
+  appends the deprecated opt-outs (`=false`) on every build when the keys are
+  missing.
+- Java and Kotlin target 17. The NDK version comes from Flutter
+  (`flutter.ndkVersion`).
+- The APK is Flutter's `build/app/outputs/flutter-apk/app-release.apk`; AGP 9
+  has no public API to rename it.
+- Release signing: the comment at the top of `app/build.gradle.kts` gives the
+  `key.properties` lookup order. Without a keystore a release build is signed
+  with the debug key and says so (`logger.quiet`, since `flutter build` runs
+  Gradle with `-q`).
+- `flutter build apk` hides Gradle's warnings; `-v` or
+  `./gradlew help --warning-mode all` shows them. The "Project object as a
+  dependency notation" deprecation comes from Flutter's own Gradle plugin
+  (`PluginHandler`), not from this folder.
+
+## Packages
+- `html` is held below 0.15.7 in `pubspec.yaml`: `flutter_html` 3.0.0, its
+  latest, calls `matches()` from `html/src/query_selector.dart`, which 0.15.7
+  removed, and the app stops compiling.
+- `statssender` (path dependency, outside this repo) brings `android_id`
+  and `device_info_plus`; they resolve to whatever its unpinned constraints
+  allow.
 
 ## Tests
 `fvm flutter test` in `news_client_application`; none opens a window.

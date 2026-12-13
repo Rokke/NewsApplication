@@ -4,8 +4,8 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // AGP 9 has Kotlin built in, so there is no kotlin-android plugin to apply.
+    // The Flutter Gradle Plugin must be applied after the Android Gradle plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
@@ -43,12 +43,11 @@ logger.info("Release signing: key.properties = $keystorePropertiesFile, keystore
 android {
     namespace = "no.talgoe.news_client_application"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "27.0.12077973"
-    // ndkVersion = flutter.ndkVersion
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -80,29 +79,13 @@ android {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
-
-    // Automatisk navngiving som henter info fra Flutter/pubspec.yaml
-    applicationVariants.all {
-        val variant = this
-        variant.outputs.all {
-            val output = this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
-            
-            // Henter navnet fra prosjektmappen (eller sett manuelt)
-            val appName = rootProject.projectDir.parentFile.name
-            val vName = variant.versionName // Fra pubspec.yaml
-            val vCode = variant.versionCode // Fra pubspec.yaml
-            val type = variant.buildType.name
-            
-            output.outputFileName = "$appName-$vName+$vCode-type.apk"
-        }
-    }
 }
 
 // kotlinOptions.jvmTarget is deprecated from Kotlin 2.2 and an error from 2.3; keep in step with
 // compileOptions above.
 kotlin {
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_11
+        jvmTarget = JvmTarget.JVM_17
     }
 }
 

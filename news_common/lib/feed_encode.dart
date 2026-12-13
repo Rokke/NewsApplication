@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:news_common/news_common.dart';
 
 class FeedEncodeBase {

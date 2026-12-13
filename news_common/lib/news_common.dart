@@ -1,4 +1,4 @@
-library news_common;
+library;
 
 export 'feed_encode.dart';
 export 'frame_decoder.dart';

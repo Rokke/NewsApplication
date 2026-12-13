@@ -10,6 +10,7 @@ number. `tool/release.dart` moves them under the released version.
 - Show the monitoring state on the monitor button, and never run two monitor timers (#26)
 - Log the saved window size and position as numbers, not "Instance of 'Size'" (#29)
 - Show the approximate build time in a tooltip on the version number (#32)
+- news_common: drop the library name and import foundation instead of material, for the newer lints (#31)
 
 ## 4.1.0 (2026-11-19)
 
