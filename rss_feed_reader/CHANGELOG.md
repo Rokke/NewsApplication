@@ -8,6 +8,7 @@ number. `tool/release.dart` moves them under the released version.
 - Stop writing the socket secret to the log (#24)
 - Reply to the phone after it marks the last tweet read, and with code -2 only when there are no tweets (#25)
 - Show the monitoring state on the monitor button, and never run two monitor timers (#26)
+- Draw article descriptions with flutter_widget_from_html_core instead of flutter_html, so the Windows build survives a pub upgrade (#36)
 - Log the saved window size and position as numbers, not "Instance of 'Size'" (#29)
 - Show the approximate build time in a tooltip on the version number (#32)
 - news_common: drop the library name and import foundation instead of material, for the newer lints (#31)

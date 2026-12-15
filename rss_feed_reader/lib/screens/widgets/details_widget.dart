@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:logging/logging.dart';
 import 'package:rss_feed_reader/database/database.dart';
 import 'package:rss_feed_reader/models/feed_encode.dart';
@@ -176,17 +176,18 @@ class _DetailWidgetState extends ConsumerState<DetailWidget> {
                                       : snapshot.data is String
                                           ? SingleChildScrollView(
                                               // child: Text(snapshot.data)
-                                              child: Html(
-                                                data: snapshot.data as String,
-                                                // onImageError: (err, obj) {
-                                                //   ref.read(providerErrorReported.notifier).state = 'onImageError(): $err';
-                                                //   _log.warning('onImageError(${article.id})=>$obj', err);
-                                                // },
-                                                // onMathError: (str1, str2, str3) {
-                                                //   ref.read(providerErrorReported.notifier).state = 'onMathError()';
-                                                //   _log.warning('onMathError(${article.id})=>$str1,$str2,$str3');
-                                                //   return Container(constraints: const BoxConstraints.tightFor(width: 20, height: 20), color: Colors.red);
-                                                // },
+                                              child: HtmlWidget(
+                                                snapshot.data as String,
+                                                onTapUrl: (u) {
+                                                  _log.info('ui: link tapped in article ${article.id}');
+                                                  launchURL(u);
+                                                  return true;
+                                                },
+                                                // Runs during build: log only, a provider change here throws.
+                                                onErrorBuilder: (context, element, err) {
+                                                  _log.warning('render error in article ${article.id}: <${element.localName}>', err);
+                                                  return const Icon(Icons.broken_image, size: 20);
+                                                },
                                               ),
                                             )
                                           : Center(

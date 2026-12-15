@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:rss_feed_reader/database/database.dart';
 import 'package:rss_feed_reader/models/feed_encode.dart';
 import 'package:rss_feed_reader/providers/feed_list.dart';
@@ -15,13 +17,14 @@ void main() {
 
   Finder detailsTitle(String title) => find.descendant(of: find.byType(DetailWidget), matching: find.text(title));
 
-  Future<FeedListHeader> pumpScreen(WidgetTester tester) async {
+  Future<FeedListHeader> pumpScreen(WidgetTester tester, {Future<void> Function(AppDb db)? beforeLoad}) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
       db = openTestDb();
       await seedArticles(db, 8);
+      await beforeLoad?.call(db);
     });
     container = ProviderContainer(overrides: [rssDatabase.overrideWithValue(db)]);
     addTearDown(container.dispose);
@@ -93,6 +96,23 @@ void main() {
     await settle(tester);
 
     expect(find.text('Ingen artikkel valgt'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an HTML description is drawn by HtmlWidget', (tester) async {
+    final header = await pumpScreen(tester, beforeLoad: (db) async {
+      await (db.update(db.article)..where((t) => t.title.equals('Article 2')))
+          .write(const ArticleCompanion(description: Value('<p>Hello <b>world</b></p><a href="https://example.com/link">link</a>')));
+    });
+    header.changeSelectedArticle = 2;
+    await settle(tester);
+    // The description lookup starts when the details pane rebuilds: let it finish.
+    await settle(tester);
+
+    expect(detailsTitle('Article 2'), findsOneWidget);
+    expect(find.descendant(of: find.byType(DetailWidget), matching: find.byType(HtmlWidget)), findsOneWidget);
+    expect(find.textContaining('Hello', findRichText: true), findsWidgets);
+    expect(find.textContaining('world', findRichText: true), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

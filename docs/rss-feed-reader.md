@@ -137,6 +137,17 @@ The block list (`IPChecks`, `lib/providers/ipchecks.dart`) is
 A missing file is created from the older `rss_ipconnections.json` or with two
 default prefixes. `isBlocked` is a `startsWith` on the remote address.
 
+## Details pane
+`DetailWidget` (`lib/screens/widgets/details_widget.dart`) draws the selected
+article's description (`ArticleEncode.articleDescription`) with
+`HtmlWidget` from `flutter_widget_from_html_core` in a `SingleChildScrollView`.
+`onTapUrl` opens links through `launchURL` (`lib/utils/misc_functions.dart`);
+`onErrorBuilder` logs a warning with the article id and shows a
+`broken_image` icon. It must not set `providerErrorReported`: it runs during
+build. Do not bring back `flutter_html`: it imports a file that `html` 0.15.7
+removed, so it breaks the build on `pub upgrade`. The keyboard (Delete,
+arrows) goes through the widget's own `KeyboardListener` focus node.
+
 ## Version and build time
 `CustomAppBarWidget` (`lib/screens/widgets/appbar_widget.dart`) shows
 `version.buildNumber` from `PackageInfo` in the title. Its tooltip is
@@ -150,7 +161,9 @@ Dart code changed, so its date can be older than the build.
 
 - `test/helpers/test_db.dart`: `openTestDb` gives an in-memory `AppDb`
   (through `winsqlite3.dll` when there is no `sqlite3.dll`), `seedArticles`
-  fills it. `test/screens/details_test.dart` overrides `rssDatabase` with it.
+  fills it. `test/screens/details_test.dart` overrides `rssDatabase` with it;
+  `pumpScreen(beforeLoad:)` edits rows before the header loads (the HTML
+  description test).
 - `test/providers/server_provider_test.dart` runs a real `SocketServerHandler`
   on loopback with `sendFeedOnAuth: false`; left on, the first authenticated
   client makes it open the real database.
@@ -163,6 +176,9 @@ Dart code changed, so its date can be older than the build.
   windows --release` for the EXE.
 - The root `.gitignore` lists `windows/`, while the files under
   `rss_feed_reader/windows/` are tracked: a new file there needs `git add -f`.
+- `pubspec.yaml` pins `flutter_riverpod` ^2, `win32` ^5 and
+  `window_manager` ^0.5: the code uses their older APIs (`StateProvider`,
+  `windowManager`, `TEXT`), and an unpinned `pub upgrade` takes the new majors.
 - `lib/secret.dart` and `lib/database/database.g.dart` are gitignored and
   needed to compile.
 - `MyHttpOverrides` (`lib/providers/network.dart`, set in `main()`) accepts
