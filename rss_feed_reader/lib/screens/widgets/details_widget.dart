@@ -178,9 +178,15 @@ class _DetailWidgetState extends ConsumerState<DetailWidget> {
                                               // child: Text(snapshot.data)
                                               child: HtmlWidget(
                                                 snapshot.data as String,
-                                                onTapUrl: (u) {
+                                                onTapUrl: (u) async {
                                                   _log.info('ui: link tapped in article ${article.id}');
-                                                  launchURL(u);
+                                                  try {
+                                                    // Relative links are relative to the article's page.
+                                                    final target = Uri.parse(u).hasScheme ? u : Uri.parse(article.url).resolve(u).toString();
+                                                    await launchURL(target);
+                                                  } catch (err) {
+                                                    _log.warning('could not open link in article ${article.id}', err);
+                                                  }
                                                   return true;
                                                 },
                                                 // Runs during build: log only, a provider change here throws.
