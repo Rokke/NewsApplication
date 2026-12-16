@@ -25,6 +25,7 @@ dependencies:
   # http:
   logging:
   # moor: ^4.6.0
+  material_ui: ^1.14.0
   news_common:
     path: ../news_common
   package_info_plus:

@@ -170,6 +170,15 @@ Dart code changed, so its date can be older than the build.
 - `test/data/` holds the fixtures of `test/models/feed_encode_test.dart`.
 
 ## Gotchas
+- Widgets come from `material_ui` (`import 'package:material_ui/material_ui.dart'`),
+  never `package:flutter/material.dart` (deprecated in Flutter 3.47+). A
+  plugin still on the old library gets the light fallback `Theme` and no old
+  `Material`/`MaterialLocalizations`. `CategoryPopup`
+  (`lib/screens/widgets/popups/color_picker.dart`) therefore wraps
+  `flutter_colorpicker`'s `ColorPicker` in `MaterialUiCompatibilityBridge`
+  plus a transparent `legacy.Material`; without them its dropdown throws and
+  its labels go dark. `test/screens/widgets/color_picker_test.dart` covers it.
+  Remove both once flutter_colorpicker moves to `material_ui`.
 - Builds run from `rss_feed_reader` through fvm: `fvm dart run build_runner
   build --delete-conflicting-outputs` after a Drift schema change,
   `fvm dart run flutter_launcher_icons` for the icons, `fvm flutter build

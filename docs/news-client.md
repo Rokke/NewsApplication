@@ -87,6 +87,10 @@ the secret" in `test/providers/socket_provider_test.dart` checks it.
   (`PluginHandler`), not from this folder.
 
 ## Packages
+- Widgets come from `material_ui` (`import 'package:material_ui/material_ui.dart'`),
+  never `package:flutter/material.dart` (deprecated in Flutter 3.47+). A
+  plugin still on the old library gets the light fallback `Theme`, not the
+  app's; `flutter_linkify` is safe because both calls pass `style:`.
 - Article descriptions are drawn by `flutter_widget_from_html_core`
   (`HtmlWidget` inside a `SingleChildScrollView` in `lib/home.dart`); links in
   them open through `launchURL`. Tweets use `flutter_linkify` instead.

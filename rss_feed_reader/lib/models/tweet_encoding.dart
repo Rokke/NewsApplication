@@ -1,6 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:logging/logging.dart';
 import 'package:news_common/tweet_encode.dart';

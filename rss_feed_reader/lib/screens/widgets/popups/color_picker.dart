@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+// flutter_colorpicker is still built on package:flutter/material.dart: its dropdown needs that library's Material.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show Material, MaterialType;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:rss_feed_reader/database/database.dart';
 import 'package:rss_feed_reader/utils/ui_log.dart';
@@ -30,7 +33,14 @@ class CategoryPopup extends StatelessWidget {
                     Text('Velg farge for ${category.name}'),
                     LayoutBuilder(
                         builder: (context, constraints) => constraints.maxWidth >= 500
-                            ? ColorPicker(pickerColor: category.color != null ? Color(category.color!) : Colors.black, onColorChanged: (c) => color = c.toARGB32())
+                            // flutter_colorpicker still reads Theme and needs a Material from package:flutter/material.dart.
+                            // The bridge hands it the app's theme (light labels), the transparent legacy Material keeps
+                            // its dropdown working. Remove both once flutter_colorpicker moves to material_ui.
+                            // ignore: deprecated_member_use
+                            ? MaterialUiCompatibilityBridge(
+                                child: legacy.Material(
+                                    type: legacy.MaterialType.transparency,
+                                    child: ColorPicker(pickerColor: category.color != null ? Color(category.color!) : Colors.black, onColorChanged: (c) => color = c.toARGB32())))
                             : Container()),
                     ElevatedButton(
                         onPressed: () {

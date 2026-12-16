@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rss_feed_reader/utils/ui_log.dart';
 
 Future<bool?> confirmChoice(BuildContext context, String title, String body) async {

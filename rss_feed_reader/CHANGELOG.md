@@ -12,6 +12,7 @@ number. `tool/release.dart` moves them under the released version.
 - Log the saved window size and position as numbers, not "Instance of 'Size'" (#29)
 - Show the approximate build time in a tooltip on the version number (#32)
 - news_common: drop the library name and import foundation instead of material, for the newer lints (#31)
+- Use the material_ui package instead of Flutter's built-in Material library (#35)
 
 ## 4.1.0 (2026-11-19)
 
