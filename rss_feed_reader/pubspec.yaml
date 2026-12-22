@@ -6,7 +6,7 @@ publish_to: "none"
 version: 4.1.0+14
 
 environment:
-  sdk: '>=3.1.0-63.1.beta <4.0.0'
+  sdk: ^3.14.0
 
 dependencies:
   cached_network_image:
@@ -19,7 +19,7 @@ dependencies:
     sdk: flutter
   flutter_colorpicker:
   flutter_linkify:
-  flutter_riverpod: ^2.6.1 # 3.x moved StateProvider/ChangeNotifierProvider to legacy
+  flutter_riverpod: ^3.5.0
   flutter_widget_from_html_core: ^0.18.0
   html_unescape:
   # http:
@@ -33,19 +33,16 @@ dependencies:
   path_provider:
   resizable_widget:
   shared_preferences:
-  sqlite3_flutter_libs:
   url_launcher:
-  win32: ^5.15.0 # 6.x changed the API misc_functions.dart uses
-  window_manager: ^0.5.1 # 0.7 no longer exports windowManager the same way
+  win32: ^6.4.0
+  window_manager: ^0.7.2
   xml: #^6.1.0
 dev_dependencies:
-  analyzer: ^6.3.0
   build_runner: #^2.1.11
   drift_dev:
   # dart_style: ^2.2.3
   flutter_launcher_icons:
   flutter_lints:
-  sqlite3: # tests open an in-memory DB with the system sqlite
   flutter_test:
     sdk: flutter
   # moor_generator: ^4.6.0

@@ -13,6 +13,7 @@ number. `tool/release.dart` moves them under the released version.
 - Show the approximate build time in a tooltip on the version number (#32)
 - news_common: drop the library name and import foundation instead of material, for the newer lints (#31)
 - Use the material_ui package instead of Flutter's built-in Material library (#35)
+- Upgrade all packages to their latest versions: Riverpod 3, Drift 2.36 with sqlite3 3, win32 6, window_manager 0.7 (#33)
 
 ## 4.1.0 (2026-11-19)
 

@@ -77,11 +77,8 @@ class SocketServerHandler {
 
   /// [sendFeedOnAuth] is off in tests, which would otherwise open the real database.
   SocketServerHandler(this.ref,
-      {this.port = defaultPort, required String secret, InternetAddress? bindAddress, Duration authTimeout = const Duration(seconds: 10), @visibleForTesting bool sendFeedOnAuth = true})
-      : _secret = secret,
-        _bindAddress = bindAddress,
-        _authTimeout = authTimeout,
-        _sendFeedOnAuth = sendFeedOnAuth {
+      {this.port = defaultPort, required String secret, this._bindAddress, this._authTimeout = const Duration(seconds: 10), @visibleForTesting this._sendFeedOnAuth = true})
+      : _secret = secret {
     // Never any part of the secret itself: it is all that protects the server
     _log.info('Init - port: $port, secret set: ${secret.isNotEmpty} (${secret.length} chars)');
     _startListener();
@@ -128,7 +125,7 @@ class SocketServerHandler {
     _disposed = true;
     _listenRetryTimer?.cancel();
     _closeServerListener();
-    for (final conn in [..._pending, if (_client != null) _client!]) {
+    for (final conn in [..._pending, ?_client]) {
       _drop(conn, 'server disposed');
     }
   }
@@ -158,6 +155,10 @@ class SocketServerHandler {
   }
 
   void _newConnection(Socket socket) {
+    if (_disposed) {
+      socket.destroy();
+      return;
+    }
     final String address;
     final int remotePort;
     try {
@@ -307,6 +308,7 @@ class SocketServerHandler {
     }
     if (feedProvider.selectedArticle != null) {
       await feedProvider.selectedArticle!.articleDescription(ref.read(rssDatabase));
+      if (_disposed) return; // Settings saved during the read: the client is dropped and the ref may throw
       _clientSendData(conn, _createJSON(code: 1, data: feedProvider.selectedArticle!.toJson()));
     } else {
       _log.info('_selectAndSendFeed - no unread feeds');

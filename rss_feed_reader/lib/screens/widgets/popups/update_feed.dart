@@ -60,7 +60,7 @@ class UpdateFeedPopup extends ConsumerWidget {
                                       changedUrlValue ?? feed.feedFav!,
                                       width: 30,
                                       fit: BoxFit.fitWidth,
-                                      errorBuilder: (err, __, ___) {
+                                      errorBuilder: (err, _, _) {
                                         _log.warning('invalid imageurl: ${changedUrlValue ?? feed.feedFav}', err);
                                         return const Icon(Icons.error);
                                       },
@@ -133,7 +133,7 @@ class UpdateFeedPopup extends ConsumerWidget {
   }
 }
 
-final providerCategories = FutureProviderFamily((ref, int feedId) => ref.watch(rssDatabase).fetchCategories(feedId));
+final providerCategories = FutureProvider.family((ref, int feedId) => ref.watch(rssDatabase).fetchCategories(feedId));
 
 class SelectedCategoriesWidget extends ConsumerWidget {
   final int feedId;

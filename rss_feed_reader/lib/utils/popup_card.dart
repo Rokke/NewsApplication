@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 class HeroDialogRoute<T> extends PageRoute<T> {
   final WidgetBuilder _builder;
 
-  HeroDialogRoute({required WidgetBuilder builder, super.settings, super.fullscreenDialog})
-      : _builder = builder;
+  HeroDialogRoute({required this._builder, super.settings, super.fullscreenDialog});
   @override
   Color? get barrierColor => Colors.black54;
   @override

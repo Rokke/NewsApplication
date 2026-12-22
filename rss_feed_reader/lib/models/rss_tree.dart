@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:logging/logging.dart';
 import 'package:rss_feed_reader/providers/config_provider.dart';
 import 'package:rss_feed_reader/providers/feed_list.dart';
@@ -48,7 +49,9 @@ class RSSHead {
       if (!busy) {
         busy = true;
         try {
-          if (!await feedProvider.findFeedToUpdate() && !tweetsFailing) await ref.read(providerTweetHeader).checkAndUpdateTweet(isAuto: true);
+          if (await feedProvider.findFeedToUpdate() || tweetsFailing) return;
+          if (_disposed) return; // Settings saved during the fetch: the ref may throw from here on
+          await ref.read(providerTweetHeader).checkAndUpdateTweet(isAuto: true);
         } on NewsAppNetworkException catch (serr, stackTrace) {
           tweetsFailing = true;
           _log.warning('startMonitoring-error', serr, stackTrace);
@@ -74,7 +77,8 @@ class RSSHead {
     _pending = false;
     _timer?.cancel();
     _timer = null;
-    if (!ignoreProvider) ref.read(monitoringRunning.notifier).state = false;
+    // Disposed: the state belongs to the new head, and the ref may throw
+    if (!ignoreProvider && !_disposed) ref.read(monitoringRunning.notifier).state = false;
   }
 
   /// Stops for good: the provider rebuilt (Settings saved), so its ref is no

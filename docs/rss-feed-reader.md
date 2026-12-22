@@ -9,8 +9,10 @@ watch and display/power events are in
 [rss-feed-reader-diagnostics.md](rss-feed-reader-diagnostics.md).
 
 ## State management
-Flutter Riverpod. Most providers are in `lib/providers/`; the rest are
-declared next to their class or widget.
+Flutter Riverpod 3. `StateProvider` and `ChangeNotifierProvider` come from
+`package:flutter_riverpod/legacy.dart`, `Override` from `misc.dart`. Most
+providers are in `lib/providers/`; the rest are declared next to their class or
+widget.
 
 - `providerConfig` (`lib/providers/config_provider.dart`) — `ApplicationConfiguration`, a `ChangeNotifier`. The provider itself throws; `main()` loads the configuration and overrides it.
 - `rssDatabase` (`lib/database/database.dart`) — the `AppDb`
@@ -25,7 +27,8 @@ declared next to their class or widget.
 `rssProvider`, `providerSocketServer` and `providerIPChecks` watch
 `providerConfig`, so saving Settings (`ApplicationConfiguration.updateSettings`)
 disposes the `RSSHead` and the socket server. The next app bar build creates
-the new server.
+the new server. A `Ref` throws once its provider was rebuilt, so `RSSHead` and
+`SocketServerHandler` check `_disposed` after an `await` before using `ref`.
 
 ## RSS monitoring
 `RSSHead` (`lib/models/rss_tree.dart`) only runs the timer: `startMonitoring`
@@ -108,6 +111,10 @@ Drift ORM. Tables are in `lib/database/tables.drift`, the database class
 `fvm dart run build_runner build --delete-conflicting-outputs` in
 `rss_feed_reader`, raise `schemaVersion` and add the step to `migration`.
 
+- SQLite is `sqlite3.dll` from the `sqlite3` package's build hook, which
+  downloads a prebuilt binary from GitHub for builds and tests (network needed
+  when it is not cached). It has double-quoted string literals off: custom SQL
+  quotes strings with `'`.
 - File: `_openConnection` uses `D:\Temp\AppDB` when that folder exists, else
   the documents folder; `rss_db.sqlite` in release builds,
   `rss_db_debug.sqlite` otherwise.
@@ -160,7 +167,7 @@ Dart code changed, so its date can be older than the build.
 `fvm flutter test` in `rss_feed_reader`; none opens a window.
 
 - `test/helpers/test_db.dart`: `openTestDb` gives an in-memory `AppDb`
-  (through `winsqlite3.dll` when there is no `sqlite3.dll`), `seedArticles`
+  (SQLite from the `sqlite3` build hook, see Database), `seedArticles`
   fills it. `test/screens/details_test.dart` overrides `rssDatabase` with it;
   `pumpScreen(beforeLoad:)` edits rows before the header loads (the HTML
   description test).
@@ -185,9 +192,12 @@ Dart code changed, so its date can be older than the build.
   windows --release` for the EXE.
 - The root `.gitignore` lists `windows/`, while the files under
   `rss_feed_reader/windows/` are tracked: a new file there needs `git add -f`.
-- `pubspec.yaml` pins `flutter_riverpod` ^2, `win32` ^5 and
-  `window_manager` ^0.5: the code uses their older APIs (`StateProvider`,
-  `windowManager`, `TEXT`), and an unpinned `pub upgrade` takes the new majors.
+- `window_manager` is used through `package:window_manager/legacy.dart`
+  (`windowManager`, `WindowListener`), a deprecated bridge that a later release
+  removes. It finds the start-up window while that is still hidden; the native
+  API's `WindowManager.getCurrent()` only finds the active one. Its
+  `onWindowMoved`/`onWindowResized` fire on every change, not once at the end;
+  `checkWindowSize` waits 1 s before it saves.
 - `lib/secret.dart` and `lib/database/database.g.dart` are gitignored and
   needed to compile.
 - `MyHttpOverrides` (`lib/providers/network.dart`, set in `main()`) accepts

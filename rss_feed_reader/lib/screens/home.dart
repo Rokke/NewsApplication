@@ -1,3 +1,5 @@
+// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -14,7 +16,7 @@ import 'package:rss_feed_reader/screens/widgets/details_widget.dart';
 import 'package:rss_feed_reader/screens/widgets/feed_widget.dart';
 import 'package:rss_feed_reader/utils/frame_watch.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 final applicationVersionProvider = FutureProvider<PackageInfo>((ref) {
   final rss = ref.watch(rssProvider);
@@ -184,7 +186,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener, Wi
                 onPressed: () => _exit('loading app bar')),
           ],
         ),
-        error: (_, __) => AppBar(title: const Text('RSS Oversikt'), actions: [
+        error: (_, _) => AppBar(title: const Text('RSS Oversikt'), actions: [
           IconButton(
               icon: const Icon(Icons.exit_to_app),
               onPressed: () => _exit('error app bar')),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:logging/logging.dart';
 import 'package:rss_feed_reader/database/database.dart';
@@ -108,7 +109,7 @@ class _DetailWidgetState extends ConsumerState<DetailWidget> {
                                 children: [
                                   ValueListenableBuilder(
                                     valueListenable: feedProvider.hasUndoItem,
-                                    builder: (_, bool hasUndo, __) => IconButton(
+                                    builder: (_, bool hasUndo, _) => IconButton(
                                       icon: const Icon(Icons.undo),
                                       onPressed: hasUndo
                                           ? () {

@@ -135,7 +135,7 @@ class FeedListItem extends ConsumerWidget {
                               fit: BoxFit.scaleDown,
                               height: 30,
                               width: 50,
-                              errorWidget: (_, __, ___) => Container(),
+                              errorWidget: (_, _, _) => Container(),
                             )
                           : const Icon(Icons.rss_feed),
                   // ),

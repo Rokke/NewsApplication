@@ -118,8 +118,8 @@ extension SoundPath on SoundFile {
 
 int playSoundIsolate(String soundFilename) {
   debugPrint('sound: soundFile: $soundFilename');
-  final sound = TEXT(soundFilename);
-  PlaySound(sound, NULL, SND_ALIAS);
+  final sound = soundFilename.toPcwstr();
+  PlaySound(sound, null, SND_ALIAS);
   free(sound);
   debugPrint('played sound');
   return 0;

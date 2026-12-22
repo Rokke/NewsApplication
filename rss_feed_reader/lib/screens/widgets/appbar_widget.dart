@@ -1,3 +1,5 @@
+// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -12,7 +14,7 @@ import 'package:rss_feed_reader/screens/widgets/monitor_button.dart';
 import 'package:rss_feed_reader/utils/build_time.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
 import 'package:rss_feed_reader/utils/misc_functions.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 import 'package:rss_feed_reader/utils/ui_log.dart';
 
 class CustomAppBarWidget extends ConsumerWidget {

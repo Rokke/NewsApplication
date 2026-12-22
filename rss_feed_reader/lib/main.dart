@@ -1,3 +1,5 @@
+// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -11,7 +13,7 @@ import 'package:rss_feed_reader/screens/home.dart';
 import 'package:rss_feed_reader/utils/frame_watch.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
 import 'package:rss_feed_reader/utils/power_events.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:window_manager/legacy.dart';
 
 Future<void> _startLogger(String directory) async {
   await AppLog.start(Platform.isWindows ? directory : '', level: kDebugMode ? Level.FINEST : Level.FINE);

@@ -29,7 +29,7 @@ class ArticleListItem extends ConsumerWidget {
                           imageUrl: article.parent.feedFav!,
                           fit: BoxFit.fitWidth,
                           width: 30,
-                          errorWidget: (_, __, ___) => Container(),
+                          errorWidget: (_, _, _) => Container(),
                         )
                       : const Icon(Icons.visibility),
                   dense: true,

@@ -4,12 +4,14 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:logging/logging.dart';
 import 'package:news_common/frame_decoder.dart';
 import 'package:news_common/tweet_encode.dart';
 import 'package:rss_feed_reader/models/feed_encode.dart';
 import 'package:rss_feed_reader/models/tweet_encoding.dart';
+import 'package:rss_feed_reader/providers/config_provider.dart';
 import 'package:rss_feed_reader/providers/feed_list.dart';
 import 'package:rss_feed_reader/providers/ipchecks.dart';
 import 'package:rss_feed_reader/providers/server_provider.dart';
@@ -475,5 +477,21 @@ void main() {
 
     final rebind = await ServerSocket.bind(InternetAddress.loopbackIPv4, port);
     await rebind.close();
+  });
+
+  test('saving Settings disposes the server, and the next read creates a new one', () {
+    final config = ApplicationConfiguration()
+      ..socketSecret = '' // no listener
+      ..socketServerInternal = ''
+      ..socketServerExternal = ''
+      ..logDirectory = ''
+      ..dataFilepath = '';
+    final container = ProviderContainer(overrides: [providerConfig.overrideWith((ref) => config)]);
+    addTearDown(container.dispose);
+    final log = _captureLog();
+    final server = container.read(providerSocketServer);
+    config.notifyListeners();
+    expect(log, contains('dispose')); // at once: nothing listens to the provider, the app bar only reads it
+    expect(container.read(providerSocketServer), isNot(same(server)));
   });
 }

@@ -6,7 +6,7 @@ import 'package:rss_feed_reader/screens/widgets/popups/color_picker.dart';
 import 'package:rss_feed_reader/utils/popup_card.dart';
 import 'package:rss_feed_reader/utils/ui_log.dart';
 
-final categoryProvider = FutureProviderFamily<CategoryData?, String>((ref, category) {
+final categoryProvider = FutureProvider.family<CategoryData?, String>((ref, category) {
   final db = ref.watch(rssDatabase);
   return db.fetchCategoryByName(categoryName: category);
 });
