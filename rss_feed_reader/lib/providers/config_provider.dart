@@ -75,6 +75,8 @@ class ApplicationConfiguration extends ChangeNotifier {
   void checkWindowSize() {
     if (!kIsWeb && Platform.isWindows) {
       () async {
+        // The bridge reports maximizing and minimizing as a move and resize too; those bounds must not replace the user's own
+        if (await windowManager.isMaximized() || await windowManager.isMinimized()) return;
         final currentSize = await windowManager.getSize();
         final currentPosition = await windowManager.getPosition();
         bool hasChanged = false;

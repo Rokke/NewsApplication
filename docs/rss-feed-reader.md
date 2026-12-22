@@ -196,8 +196,9 @@ Dart code changed, so its date can be older than the build.
   (`windowManager`, `WindowListener`), a deprecated bridge that a later release
   removes. It finds the start-up window while that is still hidden; the native
   API's `WindowManager.getCurrent()` only finds the active one. Its
-  `onWindowMoved`/`onWindowResized` fire on every change, not once at the end;
-  `checkWindowSize` waits 1 s before it saves.
+  `onWindowMoved`/`onWindowResized` fire on every change (maximizing and
+  minimizing too), not once at the end of a drag; `checkWindowSize` skips a
+  maximized or minimized window and waits 1 s before it saves.
 - `lib/secret.dart` and `lib/database/database.g.dart` are gitignored and
   needed to compile.
 - `MyHttpOverrides` (`lib/providers/network.dart`, set in `main()`) accepts
