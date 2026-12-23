@@ -1,13 +1,11 @@
-// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
-// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:logging/logging.dart';
+import 'package:rss_feed_reader/utils/app_window.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:window_manager/legacy.dart';
 
 final providerConfig = ChangeNotifierProvider<ApplicationConfiguration>((ref) => throw Exception('Must be existing ApplicationConfiguration()'));
 
@@ -74,33 +72,32 @@ class ApplicationConfiguration extends ChangeNotifier {
 
   void checkWindowSize() {
     if (!kIsWeb && Platform.isWindows) {
-      () async {
-        // The bridge reports maximizing and minimizing as a move and resize too; those bounds must not replace the user's own
-        if (await windowManager.isMaximized() || await windowManager.isMinimized()) return;
-        final currentSize = await windowManager.getSize();
-        final currentPosition = await windowManager.getPosition();
-        bool hasChanged = false;
-        if (_windowSize != currentSize) {
-          _windowSize = currentSize;
-          hasChanged = true;
-        }
-        if (_windowPosition != currentPosition) {
-          _windowPosition = currentPosition;
-          hasChanged = true;
-        }
-        if (hasChanged) {
-          final myChangeTime = _lastWindowOffsetChange = DateTime.now().millisecondsSinceEpoch;
-          Future.delayed(Duration(seconds: 1), () async {
-            if (myChangeTime == _lastWindowOffsetChange) {
-              final prefs = await SharedPreferences.getInstance();
-              prefs.setString('windowSize', '${_windowSize.width},${_windowSize.height}');
-              prefs.setString('windowPosition', '${_windowPosition.dx},${_windowPosition.dy}');
-              // Size and Offset print as "Instance of ..." in release builds.
-              _log.info('checkWindowSize()-Saving window size: ${_windowSize.width}x${_windowSize.height}, position: ${_windowPosition.dx},${_windowPosition.dy}');
-            }
-          });
-        }
-      }();
+      // Maximizing and minimizing are reported as a move and resize too; those bounds must not replace the user's own
+      if (AppWindow.isMaximized || AppWindow.isMinimized) return;
+      final currentSize = AppWindow.size;
+      final currentPosition = AppWindow.position;
+      if (currentSize == null || currentPosition == null) return;
+      bool hasChanged = false;
+      if (_windowSize != currentSize) {
+        _windowSize = currentSize;
+        hasChanged = true;
+      }
+      if (_windowPosition != currentPosition) {
+        _windowPosition = currentPosition;
+        hasChanged = true;
+      }
+      if (hasChanged) {
+        final myChangeTime = _lastWindowOffsetChange = DateTime.now().millisecondsSinceEpoch;
+        Future.delayed(Duration(seconds: 1), () async {
+          if (myChangeTime == _lastWindowOffsetChange) {
+            final prefs = await SharedPreferences.getInstance();
+            prefs.setString('windowSize', '${_windowSize.width},${_windowSize.height}');
+            prefs.setString('windowPosition', '${_windowPosition.dx},${_windowPosition.dy}');
+            // Size and Offset print as "Instance of ..." in release builds.
+            _log.info('checkWindowSize()-Saving window size: ${_windowSize.width}x${_windowSize.height}, position: ${_windowPosition.dx},${_windowPosition.dy}');
+          }
+        });
+      }
     }
   }
 

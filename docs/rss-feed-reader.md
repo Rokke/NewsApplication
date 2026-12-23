@@ -192,13 +192,19 @@ Dart code changed, so its date can be older than the build.
   windows --release` for the EXE.
 - The root `.gitignore` lists `windows/`, while the files under
   `rss_feed_reader/windows/` are tracked: a new file there needs `git add -f`.
-- `window_manager` is used through `package:window_manager/legacy.dart`
-  (`windowManager`, `WindowListener`), a deprecated bridge that a later release
-  removes. It finds the start-up window while that is still hidden; the native
-  API's `WindowManager.getCurrent()` only finds the active one. Its
-  `onWindowMoved`/`onWindowResized` fire on every change (maximizing and
+- All window access goes through `AppWindow` (`lib/utils/app_window.dart`), on
+  `window_manager`'s native API (never its deprecated `legacy.dart`). `main()`
+  awaits `bind` and calls `prepare` before `runApp`, while the window is still
+  hidden. `bind` gets the HWND from the runner (`windowHandle` on
+  `rss_feed_reader/power`): `WindowManager.getCurrent()`, its fallback, then
+  takes any hidden titled window, also the process's IME windows.
+- `AppWindowEvent.moved`/`resized` fire on every change (maximizing and
   minimizing too), not once at the end of a drag; `checkWindowSize` skips a
-  maximized or minimized window and waits 1 s before it saves.
+  maximized or minimized window and waits 1 s before it saves. The native API
+  has one restored event; `AppWindow` tells `restore` from `unmaximize`.
+- Tests give `AppWindow.debugUse` a `Window.borrowed(0)` subclass
+  (`test/helpers/fake_window.dart`); unbound, every `AppWindow` call does
+  nothing.
 - `lib/secret.dart` and `lib/database/database.g.dart` are gitignored and
   needed to compile.
 - `MyHttpOverrides` (`lib/providers/network.dart`, set in `main()`) accepts

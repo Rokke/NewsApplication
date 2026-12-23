@@ -41,6 +41,9 @@ DisplayWatch::DisplayWatch(HWND window,
                  result) {
         if (call.method_name() == "monitors") {
           result->Success(flutter::EncodableValue(DescribeMonitors()));
+        } else if (call.method_name() == "windowHandle") {
+          result->Success(flutter::EncodableValue(
+              static_cast<int64_t>(reinterpret_cast<intptr_t>(window_))));
         } else {
           result->NotImplemented();
         }

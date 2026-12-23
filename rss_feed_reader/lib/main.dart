@@ -1,5 +1,3 @@
-// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
-// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -10,10 +8,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rss_feed_reader/providers/config_provider.dart';
 import 'package:rss_feed_reader/providers/network.dart';
 import 'package:rss_feed_reader/screens/home.dart';
+import 'package:rss_feed_reader/utils/app_window.dart';
 import 'package:rss_feed_reader/utils/frame_watch.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
 import 'package:rss_feed_reader/utils/power_events.dart';
-import 'package:window_manager/legacy.dart';
 
 Future<void> _startLogger(String directory) async {
   await AppLog.start(Platform.isWindows ? directory : '', level: kDebugMode ? Level.FINEST : Level.FINE);
@@ -40,12 +38,8 @@ Future<void> main() async {
   HttpOverrides.global = MyHttpOverrides();
   // if (Platform.isWindows) DesktopWindow.setWindowSize(const Size(1000, 1300));
   if (Platform.isWindows) {
-    await windowManager.ensureInitialized();
-    windowManager.waitUntilReadyToShow().then((_) async {
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden, windowButtonVisibility: false);
-      await windowManager.setSize(appConfig.windowSize);
-      await windowManager.setPosition(appConfig.windowPosition);
-    });
+    await AppWindow.bind();
+    AppWindow.prepare(size: appConfig.windowSize, position: appConfig.windowPosition);
   }
   runApp(
     ProviderScope(

@@ -1,5 +1,3 @@
-// window_manager's legacy.dart is its 0.5 API, a deprecated bridge that finds the still hidden start-up window; the native API doesn't.
-// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -14,9 +12,9 @@ import 'package:rss_feed_reader/screens/widgets/appbar_widget.dart';
 import 'package:rss_feed_reader/screens/widgets/article_widget.dart';
 import 'package:rss_feed_reader/screens/widgets/details_widget.dart';
 import 'package:rss_feed_reader/screens/widgets/feed_widget.dart';
+import 'package:rss_feed_reader/utils/app_window.dart';
 import 'package:rss_feed_reader/utils/frame_watch.dart';
 import 'package:rss_feed_reader/utils/log_file.dart';
-import 'package:window_manager/legacy.dart';
 
 final applicationVersionProvider = FutureProvider<PackageInfo>((ref) {
   final rss = ref.watch(rssProvider);
@@ -67,11 +65,11 @@ class HomeScreen extends ConsumerStatefulWidget {
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener, WidgetsBindingObserver {
+class _HomeScreenState extends ConsumerState<HomeScreen> with WidgetsBindingObserver {
   static final _log = Logger('HomeScreen');
   @override
   void initState() {
-    windowManager.addListener(this);
+    AppWindow.addListener(_onWindowEvent);
     WidgetsBinding.instance.addObserver(this);
     super.initState();
   }
@@ -79,7 +77,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener, Wi
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    windowManager.removeListener(this);
+    AppWindow.removeListener(_onWindowEvent);
     super.dispose();
   }
 
@@ -89,79 +87,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with WindowListener, Wi
     if (state == AppLifecycleState.resumed) FrameWatch.forceFrame('resumed');
   }
 
-  @override
-  void onWindowFocus() {
-    _log.info('window: focus, ${FrameWatch.sinceLastFrame()}');
-    FrameWatch.forceFrame('window focus');
-    super.onWindowFocus();
-  }
-
-  @override
-  void onWindowBlur() {
-    _log.info('window: blur');
-    super.onWindowBlur();
-  }
-
-  @override
-  void onWindowMinimize() {
-    _log.info('window: minimize');
-    super.onWindowMinimize();
-  }
-
-  @override
-  void onWindowRestore() {
-    _log.info('window: restore, ${FrameWatch.sinceLastFrame()}');
-    FrameWatch.forceFrame('window restore');
-    super.onWindowRestore();
-  }
-
-  @override
-  void onWindowMaximize() {
-    _log.info('window: maximize');
-    super.onWindowMaximize();
-  }
-
-  @override
-  void onWindowUnmaximize() {
-    _log.info('window: unmaximize');
-    super.onWindowUnmaximize();
-  }
-
-  @override
-  void onWindowClose() {
-    _log.info('window: close');
-    super.onWindowClose();
+  void _onWindowEvent(AppWindowEvent event) {
+    switch (event) {
+      case AppWindowEvent.focus:
+        _log.info('window: focus, ${FrameWatch.sinceLastFrame()}');
+        FrameWatch.forceFrame('window focus');
+      case AppWindowEvent.restore:
+        _log.info('window: restore, ${FrameWatch.sinceLastFrame()}');
+        FrameWatch.forceFrame('window restore');
+      case AppWindowEvent.blur || AppWindowEvent.minimize || AppWindowEvent.maximize || AppWindowEvent.unmaximize || AppWindowEvent.close:
+        _log.info('window: ${event.name}');
+      case AppWindowEvent.moved || AppWindowEvent.resized || AppWindowEvent.enterFullScreen || AppWindowEvent.leaveFullScreen:
+        ref.read(providerConfig).checkWindowSize();
+    }
   }
 
   Future<void> _exit(String reason) async {
     _log.info('ui: exit pressed ($reason)');
     await AppLog.shutdown(reason);
-    windowManager.close();
+    AppWindow.close();
     exit(0);
-  }
-
-  @override
-  void onWindowMoved() {
-    ref.read(providerConfig).checkWindowSize();
-    super.onWindowMoved();
-  }
-
-  @override
-  void onWindowResized() {
-    ref.read(providerConfig).checkWindowSize();
-    super.onWindowResized();
-  }
-
-  @override
-  void onWindowEnterFullScreen() {
-    ref.read(providerConfig).checkWindowSize();
-    super.onWindowEnterFullScreen();
-  }
-
-  @override
-  void onWindowLeaveFullScreen() {
-    ref.read(providerConfig).checkWindowSize();
-    super.onWindowLeaveFullScreen();
   }
 
   @override

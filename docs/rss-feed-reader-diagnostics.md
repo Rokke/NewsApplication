@@ -54,7 +54,8 @@ talks to `PowerEvents` (`lib/utils/power_events.dart`) over the method channel
 
 - runner → Dart: method `event` with one string
 - Dart → runner: method `monitors`, answered with a text describing the
-  monitors and the window
+  monitors and the window; `windowHandle`, answered with the window's HWND for
+  `AppWindow.bind` (see the gotchas in [rss-feed-reader.md](rss-feed-reader.md))
 
 On a wake event (display on, display change, session unlock, resume) the
 runner calls `Refresh`: `ForceRedraw()`, and a 1 px resize and back unless the

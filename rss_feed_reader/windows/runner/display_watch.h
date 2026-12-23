@@ -11,7 +11,8 @@
 
 // Watches display, monitor, session and power changes for a top-level Flutter
 // window, reports them to Dart on the "rss_feed_reader/power" channel
-// (method "event", one string argument) and refreshes the window when a
+// (method "event", one string argument), answers "monitors" and "windowHandle"
+// (the HWND) on the same channel, and refreshes the window when a
 // display comes back: ForceRedraw() plus a 1 px resize and back, once at once
 // and once again a little later. A Flutter window on a monitor that slept or
 // was disconnected can otherwise keep presenting to a dead output, so the
