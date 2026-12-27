@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
@@ -113,6 +114,40 @@ void main() {
     expect(find.descendant(of: find.byType(DetailWidget), matching: find.byType(HtmlWidget)), findsOneWidget);
     expect(find.textContaining('Hello', findRichText: true), findsWidgets);
     expect(find.textContaining('world', findRichText: true), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('copy link puts the url on the clipboard and says so', (tester) async {
+    final header = await pumpScreen(tester);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    header.changeSelectedArticle = 3;
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Kopier lenke'));
+    await tester.pump();
+
+    expect(copied, header.selectedArticle!.url);
+    expect(find.text('Lenken er kopiert'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a clipboard that refuses gives an error message', (tester) async {
+    final header = await pumpScreen(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') throw PlatformException(code: 'Clipboard error');
+      return null;
+    });
+    header.changeSelectedArticle = 3;
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Kopier lenke'));
+    await tester.pump();
+
+    expect(find.text('Kunne ikke kopiere lenken'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

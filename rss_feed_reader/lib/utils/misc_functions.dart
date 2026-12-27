@@ -59,9 +59,21 @@ String fetchHostUrl(String fullLink) {
   }
 }
 
+/// [url] with a scheme: some feeds leave it out.
+String completeUrl(String url) => url.startsWith('http') ? url : 'http://$url';
+
+/// Lets the user pick a chat in Telegram's own app and send [url] there. Without
+/// the app, Telegram's share page opens in the browser.
+Future<void> shareWithTelegram(String url) async {
+  final query = 'url=${Uri.encodeComponent(completeUrl(url))}';
+  final app = Uri.parse('tg://msg_url?$query');
+  if (await canLaunchUrl(app) && await launchUrl(app)) return;
+  await launchURL('https://t.me/share/url?$query');
+}
+
 Future<void> launchURL(String url) async {
   // const chromePath = r"C:\Program Files\Google\Chrome Beta\Application\chrome.exe";
-  final uri = Uri.parse(url.startsWith('http') ? url : 'http://$url');
+  final uri = Uri.parse(completeUrl(url));
   // Process.start(chromePath, [url.startsWith('http') ? url : 'http://$url']);
   // final completeUrl = Uri.parse('$chromePath $uri');
   if (await canLaunchUrl(uri)) {

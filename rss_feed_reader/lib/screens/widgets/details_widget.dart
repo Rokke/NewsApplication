@@ -53,6 +53,28 @@ class _DetailWidgetState extends ConsumerState<DetailWidget> {
     super.dispose();
   }
 
+  Future<void> _copyLink(ArticleEncode article) async {
+    _log.info('ui: copy link pressed, id: ${article.id}');
+    try {
+      await Clipboard.setData(ClipboardData(text: completeUrl(article.url)));
+      if (mounted) showSnackbar(context, 'Lenken er kopiert');
+    } catch (err) {
+      // Windows refuses while another program holds the clipboard.
+      _log.warning('could not copy the link of article ${article.id}', err);
+      if (mounted) showSnackbar(context, 'Kunne ikke kopiere lenken', icon: Icons.error, color: Colors.red);
+    }
+  }
+
+  Future<void> _shareWithTelegram(ArticleEncode article) async {
+    _log.info('ui: share with Telegram pressed, id: ${article.id}');
+    try {
+      await shareWithTelegram(article.url);
+    } catch (err) {
+      _log.warning('could not share article ${article.id} with Telegram', err);
+      if (mounted) showSnackbar(context, 'Kunne ikke åpne Telegram', icon: Icons.error, color: Colors.red);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     _log.finest('build');
@@ -125,6 +147,16 @@ class _DetailWidgetState extends ConsumerState<DetailWidget> {
                                       _log.info('ui: open in browser pressed, id: ${article.id}');
                                       launchURL(article.url);
                                     },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.copy),
+                                    tooltip: 'Kopier lenke',
+                                    onPressed: () => _copyLink(article),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.telegram),
+                                    tooltip: 'Del med Telegram',
+                                    onPressed: () => _shareWithTelegram(article),
                                   ),
                                   IconButton(
                                     icon: Icon(
