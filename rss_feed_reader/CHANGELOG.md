@@ -16,6 +16,7 @@ number. `tool/release.dart` moves them under the released version.
 - Upgrade all packages to their latest versions: Riverpod 3, Drift 2.36 with sqlite3 3, win32 6, window_manager 0.7 (#33)
 - Handle the window through window_manager's native API instead of its deprecated 0.5 bridge (#37)
 - Copy a story's link, or share it with Telegram, from two new buttons in the details pane (#38)
+- Remove the outdated build scripts make.ps1 and update_db.cmd; the app itself is unchanged (#27)
 
 ## 4.1.0 (2026-11-19)
 
