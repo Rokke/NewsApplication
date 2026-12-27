@@ -3,7 +3,7 @@
 Every fix or feature adds a line under `## Unreleased`, ending with its issue
 number. `tool/release.dart` moves them under the released version.
 
-## Unreleased
+## 4.2.0 (2026-12-27)
 
 - Stop writing the socket secret to the log (#24)
 - Reply to the phone after it marks the last tweet read, and with code -2 only when there are no tweets (#25)
