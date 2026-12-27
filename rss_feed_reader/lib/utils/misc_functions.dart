@@ -59,15 +59,24 @@ String fetchHostUrl(String fullLink) {
   }
 }
 
-/// [url] with a scheme: some feeds leave it out.
-String completeUrl(String url) => url.startsWith('http') ? url : 'http://$url';
+/// [url] with a scheme and without surrounding whitespace: feeds may leave out
+/// the first and put the link on a line of its own.
+String completeUrl(String url) {
+  final trimmed = url.trim();
+  return trimmed.startsWith('http') ? trimmed : 'http://$trimmed';
+}
 
 /// Lets the user pick a chat in Telegram's own app and send [url] there. Without
 /// the app, Telegram's share page opens in the browser.
 Future<void> shareWithTelegram(String url) async {
   final query = 'url=${Uri.encodeComponent(completeUrl(url))}';
   final app = Uri.parse('tg://msg_url?$query');
-  if (await canLaunchUrl(app) && await launchUrl(app)) return;
+  try {
+    if (await canLaunchUrl(app) && await launchUrl(app)) return;
+  } catch (err) {
+    // The link type can still be registered after the app is gone.
+    Logger('shareWithTelegram').warning('could not open the Telegram app, using the browser', err);
+  }
   await launchURL('https://t.me/share/url?$query');
 }
 

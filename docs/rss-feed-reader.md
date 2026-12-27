@@ -158,8 +158,8 @@ arrows) goes through the widget's own `KeyboardListener` focus node.
 Its buttons for the article's link: open (`launchURL`), copy (`Clipboard`) and
 Telegram (`shareWithTelegram`: `tg://msg_url`, which opens the chat picker of
 Telegram Desktop, else `https://t.me/share/url` in the browser). All pass the
-url through `completeUrl`, as some feeds leave out the scheme. The first two
-functions and `completeUrl` are in `lib/utils/misc_functions.dart`.
+url through `completeUrl`, which trims it and adds a missing scheme. These
+functions are in `lib/utils/misc_functions.dart`.
 
 ## Version and build time
 `CustomAppBarWidget` (`lib/screens/widgets/appbar_widget.dart`) shows
